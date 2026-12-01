@@ -16,7 +16,15 @@ let
   operatorUser = "jonas";  # tailscale supports only one operator
 in
 {
-  services.tailscale.enable = true;
+  services.tailscale = {
+    enable = true;
+    # Required for using Tailscale exit nodes and accepted subnet routes on NixOS:
+    # switches `networking.firewall.checkReversePath` from strict to "loose" so the
+    # firewall does not drop asymmetric/LAN return traffic when Tailscale is up.
+    # See: https://wiki.nixos.org/wiki/Tailscale
+    #      https://search.nixos.org/options?show=services.tailscale.useRoutingFeatures
+    useRoutingFeatures = "client";
+  };
 
   systemd.services.tailscale-config-set = {
     description = "Set Tailscale config once";

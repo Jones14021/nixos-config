@@ -7,7 +7,7 @@ let
     url = "https://github.com/FreeCAD/FreeCAD/releases/download/${freecadVersion}/${freecadAppImageName}";
     sha256 = "sha256-OoU+tp7llfd58iVdv4CnZZJpgdj/aJA87+5N+wOo9e8=";
   };
-  freecadAppDir = pkgs.appimageTools.extractType2 {
+  freecadAppDir = pkgs.appimageTools.extract {
     pname = "freecad";
     version = freecadVersion;
     src = freecadAppImage;

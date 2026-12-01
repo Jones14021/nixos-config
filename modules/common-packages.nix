@@ -133,7 +133,7 @@
     google-chrome
     snapmaker-luban
     tailscale
-    unstablePkgs.trayscale
+    trayscale
     unstablePkgs.mission-center
     usbview
     iperf
@@ -226,7 +226,7 @@
   networking.networkmanager = {
     enable = true;
     plugins = with pkgs; [
-      networkmanager-fortisslvpn
+      networkmanager-openconnect
     ];
   };
   services.resolved.enable = true; # DNS resolver https://wiki.nixos.org/wiki/Systemd/resolved
@@ -264,10 +264,10 @@
   nixpkgs.config.permittedInsecurePackages = [
     "python3.12-ecdsa-0.19.1"  # for embedded development (nrfutil I think)
     "snapmaker-luban-4.15.0"
-    "segger-jlink-qt4-874"
+    "segger-jlink-qt4-970"
     "docker-28.5.2"
     "electron-40.10.5" # required by unstablePkgs.vscode
-    "NetworkManager-fortisslvpn-gnome-1.4.0"
+    "firefox-esr-140-bin-unwrapped-140.17.0esr" # required by zotero
   ];
 
   # https://nixos.wiki/wiki/Fonts

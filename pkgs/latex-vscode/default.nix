@@ -20,12 +20,10 @@ let
     tex-fmt                 # super fast LaTeX formatter written in Rust
     sqlite                  # Used to check the Zotero database for correctness
     # Extract utilities from TeX Live (as used by LaTeX Workshop)
-    (texlive.combine {
-      inherit (texlive) 
-        scheme-minimal      # Basic TeX Live installation with just the essential binaries
-        texcount            # For counting words in LaTeX documents, used by some VS Code extensions for word count features
-        checkcites;         # For checking bibliography entries, used by some VS Code extensions to validate citations
-    })
+    (texliveMinimal.withPackages (ps: with ps; [
+      texcount              # For counting words in LaTeX documents, used by some VS Code extensions for word count features
+      checkcites            # For checking bibliography entries, used by some VS Code extensions to validate citations
+    ]))
     ghostscript   # for .eps to .pdf conversion, if needed
     poppler-utils # for pdftotext, which can be used by some VS Code extensions for PDF previewing and searching
   ];
