@@ -133,7 +133,7 @@
     google-chrome
     snapmaker-luban
     tailscale
-    trayscale
+    unstablePkgs.trayscale
     unstablePkgs.mission-center
     usbview
     iperf
