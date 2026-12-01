@@ -196,7 +196,18 @@
 
   # overlays to customize certain packages
   nixpkgs.overlays = [
-    (final: prev: {
+    (final: prev: let
+      fetchSegger = { url, hash, ... }: final.runCommand (builtins.baseNameOf url) {
+          nativeBuildInputs = [ final.curl final.cacert ];
+          outputHash = hash;
+          outputHashMode = "flat";
+        } ''
+          curl --fail --location --retry 3 --data accept_license_agreement=accepted \
+            --output "$out" ${final.lib.escapeShellArg url}
+        '';
+    in {
+      segger-jlink = prev.segger-jlink.override { fetchurl = fetchSegger; };
+      segger-jlink-headless = prev.segger-jlink-headless.override { fetchurl = fetchSegger; };
       # Example overlay to customize google-chrome
       #google-chrome = prev.google-chrome.override {
       #  commandLineArgs = "--disable-gpu";
