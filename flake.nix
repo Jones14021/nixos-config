@@ -76,7 +76,7 @@
             system = host.system;
             config = {
               allowUnfree = true;
-              # common-packages installs unstablePkgs.vscode, which currently
+              # Home Manager installs unstablePkgs.vscode, which currently
               # depends on the EOL Electron 40 runtime.
               permittedInsecurePackages = [ "electron-40.10.5" ];
             };

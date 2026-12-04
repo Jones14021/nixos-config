@@ -18,7 +18,6 @@
     vim
     nano
     git
-    unstablePkgs.vscode
     rclone
     fuse
     wget
