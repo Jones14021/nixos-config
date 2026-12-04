@@ -54,8 +54,8 @@ let
     { ref = "com.thincast.client//stable"; }
     {
       appId = "io.tangencylabs.solidcraft";
-      bundleUrl = "https://github.com/tangency-labs/solidcraft/releases/download/v0.46.0/solidcraft-0.46.0-linux-x86_64.flatpak";
-      commands = [ "solidcraft-cli" "solvecraft-cli" "solidcraft" ];
+      bundleUrl = "https://github.com/tangency-labs/solidcraft/releases/download/v0.54.1/solidcraft-0.54.1-linux-x86_64.flatpak";
+      commands = [ "solidcraft-cli" "solidcraft" ];
       permissions = [
         "--filesystem=host"
         "--talk-name=org.freedesktop.Flatpak"
