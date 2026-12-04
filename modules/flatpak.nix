@@ -38,6 +38,13 @@ let
   systemctl = "${pkgs.systemd}/bin/systemctl";
   journalctl = "${pkgs.systemd}/bin/journalctl";
   flatpak = lib.getExe pkgs.flatpak;
+  warehouse = pkgs.warehouse.overrideAttrs (old: {
+    preFixup = (old.preFixup or "") + ''
+      gappsWrapperArgs+=(
+        --prefix PYTHONPATH : "${pkgs.python3Packages.makePythonPath [ pkgs.python3Packages.pygobject3 ]}"
+      )
+    '';
+  });
 
   # Each item is either:
   # - { ref = "APPLICATION_ID//BRANCH"; } for an app from Flathub.
@@ -281,7 +288,7 @@ let
   '';
 in
 {
-  environment.systemPackages = [ pkgs.warehouse ] ++ flatpakCommandWrappers;
+  environment.systemPackages = [ warehouse ] ++ flatpakCommandWrappers;
 
   # Native NixOS Flatpak support; Warehouse manages the system installation afterwards.
   services.flatpak.enable = true;
