@@ -24,6 +24,7 @@
     gparted
     usbutils
     bash
+    wl-clipboard
     git-lfs
     wireshark
     nethogs
