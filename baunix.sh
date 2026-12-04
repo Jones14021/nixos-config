@@ -8,7 +8,11 @@ sudo pkill -KILL -f '^([^[:space:]]*/)?[.]?missioncenter(-magpie)?(-wrapped)?([[
 	fi
 }
 # https://search.nixos.org/options?channel=25.05&show=system.nixos.label
-sudo env NIXOS_LABEL="$label" nixos-rebuild switch --flake "$HOME/nixos-config#$(hostname)"
+sudo env NIXOS_LABEL="$label" nixos-rebuild switch --flake "$HOME/nixos-config#$(hostname)" || {
+	status=$?
+	echo "System switch failed (exit $status); keeping existing generations." >&2
+	exit "$status"
+}
 
 # cleanup old nixos generations
 echo "wiping old nixos generations..."
