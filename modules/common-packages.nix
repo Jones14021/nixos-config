@@ -133,7 +133,7 @@
     google-chrome
     snapmaker-luban
     tailscale
-    unstablePkgs.trayscale
+    trayscale
     unstablePkgs.mission-center
     usbview
     iperf
@@ -196,7 +196,22 @@
 
   # overlays to customize certain packages
   nixpkgs.overlays = [
-    (final: prev: {
+    (final: prev: let
+      # Remove this workaround after updating to a Nixpkgs revision
+      # with https://github.com/NixOS/nixpkgs/pull/589505 and the J-Link fix.
+      fetchSegger = args: (prev.fetchurl args).overrideAttrs (old: let
+        builder = builtins.readFile old.builder;
+      in {
+        builder = assert prev.lib.hasInfix "--continue-at -" builder;
+          assert prev.lib.hasInfix "-C - --fail" builder;
+          builtins.toFile "segger-fetchurl.sh" (builtins.replaceStrings
+            [ "--continue-at -" "-C - --fail" ]
+            [ "" "--fail" ]
+            builder);
+      });
+    in {
+      segger-jlink = prev.segger-jlink.override { fetchurl = fetchSegger; };
+      segger-jlink-headless = prev.segger-jlink-headless.override { fetchurl = fetchSegger; };
       # Example overlay to customize google-chrome
       #google-chrome = prev.google-chrome.override {
       #  commandLineArgs = "--disable-gpu";
@@ -226,7 +241,7 @@
   networking.networkmanager = {
     enable = true;
     plugins = with pkgs; [
-      networkmanager-fortisslvpn
+      networkmanager-openconnect
     ];
   };
   services.resolved.enable = true; # DNS resolver https://wiki.nixos.org/wiki/Systemd/resolved
@@ -264,10 +279,10 @@
   nixpkgs.config.permittedInsecurePackages = [
     "python3.12-ecdsa-0.19.1"  # for embedded development (nrfutil I think)
     "snapmaker-luban-4.15.0"
-    "segger-jlink-qt4-874"
+    "segger-jlink-qt4-970"
     "docker-28.5.2"
     "electron-40.10.5" # required by unstablePkgs.vscode
-    "NetworkManager-fortisslvpn-gnome-1.4.0"
+    "firefox-esr-140-bin-unwrapped-140.17.0esr" # required by zotero
   ];
 
   # https://nixos.wiki/wiki/Fonts

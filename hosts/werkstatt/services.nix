@@ -38,7 +38,6 @@ in
     settings = {
       server = {
         HTTP_PORT = 5000;
-        DOMAIN = "werkstatt";
         ROOT_URL = "http://werkstatt:5000/";
         START_SSH_SERVER = true;
         SSH_PORT = 2221;
