@@ -1,5 +1,8 @@
 { config, pkgs, lib, ... }:
 
+let
+  volumeKnob = pkgs.callPackage ../../pkgs/volume-knob { };
+in
 {
   imports = [
     ../../modules/common-packages.nix
@@ -36,11 +39,32 @@
   };
 
   environment.systemPackages = with pkgs; [
+    volumeKnob
     # host specific packages here
 
     # Host-specific packages: Add or override systemPackages inside the host config
     # as needed. Nix modules will merge (but not de-duplicate!) all package lists.
   ];
+
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/69-volume-knob.rules" ''
+      SUBSYSTEM=="tty", ENV{ID_VENDOR_ID}=="1a86", ENV{ID_MODEL_ID}=="7523", ENV{ID_USB_INTERFACE_NUM}=="00", ENV{ID_PATH}=="pci-0000:00:14.0-usb-0:10:1.0", SYMLINK+="volume-knob", OWNER="root", GROUP="root", MODE="0600", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+    '')
+  ];
+
+  systemd.user.services.volume-knob = {
+    description = "Serial volume knob";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${volumeKnob}/bin/volume-knob";
+      Restart = "on-failure";
+      RestartSec = 5;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = "read-only";
+      PrivateTmp = true;
+    };
+  };
 
   nixpkgs.overlays = [
     (final: prev: {
