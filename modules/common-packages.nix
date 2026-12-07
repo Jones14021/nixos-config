@@ -197,7 +197,7 @@
   # overlays to customize certain packages
   nixpkgs.overlays = [
     (final: prev: let
-      # Remove this workaround after updating to a Nixpkgs revision
+      # TODO: Remove this workaround after updating to a Nixpkgs revision
       # with https://github.com/NixOS/nixpkgs/pull/589505 and the J-Link fix.
       fetchSegger = args: (prev.fetchurl args).overrideAttrs (old: let
         builder = builtins.readFile old.builder;
@@ -210,6 +210,16 @@
             builder);
       });
     in {
+      # TODO: Remove once rclone includes https://github.com/winfsp/cgofuse/pull/112
+      # and supports FUSE 3 connection options and library discovery.
+      rclone = prev.rclone.overrideAttrs (old: {
+        postConfigure = (old.postConfigure or "") + ''
+          substituteInPlace vendor/github.com/winfsp/cgofuse/fuse/host_cgo.go \
+            --replace-fail '"libfuse3.so.3"' '"${final.lib.getLib final.fuse3}/lib/libfuse3.so"'
+          substituteInPlace cmd/cmount/mount.go \
+            --replace-fail 'if runtime.GOOS != "openbsd" {' 'if runtime.GOOS != "openbsd" && runtime.GOOS != "linux" {'
+        '';
+      });
       segger-jlink = prev.segger-jlink.override { fetchurl = fetchSegger; };
       segger-jlink-headless = prev.segger-jlink-headless.override { fetchurl = fetchSegger; };
       # Example overlay to customize google-chrome
